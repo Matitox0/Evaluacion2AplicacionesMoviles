@@ -7,6 +7,7 @@ object Rutas {
     const val REGISTRO = "registro"
     const val HOME = "menu"
     const val MIS_DOCUMENTOS = "mis_documentos"
+    const val QUIZ = "quiz"
 
     // "Cargar documento" recibe un argumento opcional para abrir la cámara apenas se entra.
     const val ARG_CAMARA = "camara"

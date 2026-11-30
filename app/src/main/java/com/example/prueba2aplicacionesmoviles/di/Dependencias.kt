@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.prueba2aplicacionesmoviles.data.AppDatabase
 import com.example.prueba2aplicacionesmoviles.data.repositorio.DocumentoRepositorio
 import com.example.prueba2aplicacionesmoviles.data.repositorio.IndicadorRepositorio
+import com.example.prueba2aplicacionesmoviles.data.repositorio.QuizRepositorio
 import com.example.prueba2aplicacionesmoviles.data.repositorio.UsuarioRepositorio
 import com.example.prueba2aplicacionesmoviles.data.sesion.SesionManager
 
@@ -19,4 +20,6 @@ object Dependencias {
         DocumentoRepositorio(context, AppDatabase.obtener(context).documentoDao())
 
     fun indicadorRepositorio() = IndicadorRepositorio()
+
+    fun quizRepositorio() = QuizRepositorio()
 }
