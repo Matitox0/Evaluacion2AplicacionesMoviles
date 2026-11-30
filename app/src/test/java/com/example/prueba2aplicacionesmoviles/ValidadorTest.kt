@@ -1,6 +1,7 @@
 package com.example.prueba2aplicacionesmoviles
 
 import com.example.prueba2aplicacionesmoviles.dominio.validacion.FuerzaPassword
+import com.example.prueba2aplicacionesmoviles.dominio.validacion.ResultadoValidacion
 import com.example.prueba2aplicacionesmoviles.dominio.validacion.Validador
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +56,22 @@ class ValidadorTest {
     fun terminosObligatorios() {
         assertFalse(Validador.validarTerminos(false).esValido)
         assertTrue(Validador.validarTerminos(true).esValido)
+    }
+
+    @Test
+    fun passwordLoginSoloExigeQueVenga() {
+        assertFalse(Validador.validarPasswordLogin("").esValido)
+        assertEquals("Ingresa tu contraseña", Validador.validarPasswordLogin("").mensaje)
+        // En el login no se aplican las reglas fuertes: la verificación real la hace el repositorio.
+        assertTrue(Validador.validarPasswordLogin("abc").esValido)
+    }
+
+    @Test
+    fun resultadoValidacionError() {
+        val error = ResultadoValidacion.error("Mensaje")
+        assertFalse(error.esValido)
+        assertEquals("Mensaje", error.mensaje)
+        assertTrue(ResultadoValidacion.OK.esValido)
     }
 
     @Test
