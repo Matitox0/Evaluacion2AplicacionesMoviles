@@ -56,4 +56,16 @@ class IndicadorRepositorioTest {
         assertTrue(exito.esFallback)
         assertTrue(exito.lista.isNotEmpty())
     }
+
+    @Test
+    fun obtenerIndicadores_respuestaVacia_usaFallback() = runBlocking {
+        val repositorio = IndicadorRepositorio(MockMindicadorApiService(respuesta = MindicadorResponse()))
+
+        val resultado = repositorio.obtenerIndicadores()
+
+        assertTrue(resultado is EstadoIndicadores.Exito)
+        val exito = resultado as EstadoIndicadores.Exito
+        assertTrue(exito.esFallback)
+        assertEquals(listOf("UF", "USD", "EUR", "UTM"), exito.lista.map { it.codigo })
+    }
 }
