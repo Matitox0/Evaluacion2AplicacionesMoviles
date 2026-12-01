@@ -24,6 +24,8 @@ import com.example.prueba2aplicacionesmoviles.ui.home.HomeViewModel
 import com.example.prueba2aplicacionesmoviles.ui.home.PantallaHome
 import com.example.prueba2aplicacionesmoviles.ui.login.LoginViewModel
 import com.example.prueba2aplicacionesmoviles.ui.login.PantallaLogin
+import com.example.prueba2aplicacionesmoviles.ui.quiz.PantallaQuiz
+import com.example.prueba2aplicacionesmoviles.ui.quiz.QuizViewModel
 import com.example.prueba2aplicacionesmoviles.ui.registro.PantallaRegistro
 import com.example.prueba2aplicacionesmoviles.ui.registro.RegistroViewModel
 
@@ -103,7 +105,22 @@ fun AppNavegacion() {
                 onSesionInvalida = { navController.limpiarYNavegar(Rutas.BIENVENIDA) },
                 onCargarDocumento = { navController.navigate(Rutas.cargarDocumento()) },
                 onTomarFoto = { navController.navigate(Rutas.cargarDocumento(abrirCamara = true)) },
-                onVerDocumentos = { navController.navigate(Rutas.MIS_DOCUMENTOS) }
+                onVerDocumentos = { navController.navigate(Rutas.MIS_DOCUMENTOS) },
+                onIrAQuiz = { navController.navigate(Rutas.QUIZ) }
+            )
+        }
+
+        composable(Rutas.QUIZ) {
+            val vm: QuizViewModel = viewModel {
+                val usuarios = Dependencias.usuarioRepositorio(context)
+                QuizViewModel(
+                    repositorio = Dependencias.quizRepositorio(),
+                    obtenerNombre = { sesion.usuarioActual()?.let { usuarios.obtener(it)?.nombre } }
+                )
+            }
+            PantallaQuiz(
+                viewModel = vm,
+                onVolver = { navController.popBackStack() }
             )
         }
 

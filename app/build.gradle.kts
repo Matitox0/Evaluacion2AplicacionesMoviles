@@ -18,6 +18,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Dirección del microservicio Spring Boot. 10.0.2.2 es el "localhost" del PC visto desde el emulador.
+        // Para un teléfono real, cambiar por la IP del PC en la red (ej: http://192.168.1.10:8080/)
+        // y agregar esa IP en res/xml/network_security_config.xml.
+        buildConfigField("String", "URL_MICROSERVICIO", "\"http://10.0.2.2:8080/\"")
     }
 
     buildTypes {
@@ -33,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -49,6 +55,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

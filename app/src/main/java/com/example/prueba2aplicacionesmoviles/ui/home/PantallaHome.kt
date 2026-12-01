@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
@@ -72,7 +73,8 @@ fun PantallaHome(
     onSesionInvalida: () -> Unit,
     onCargarDocumento: () -> Unit,
     onTomarFoto: () -> Unit,
-    onVerDocumentos: () -> Unit
+    onVerDocumentos: () -> Unit,
+    onIrAQuiz: () -> Unit
 ) {
     val estado by viewModel.estado.collectAsState()
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
@@ -88,6 +90,8 @@ fun PantallaHome(
             Icons.Filled.CameraAlt, onTomarFoto),
         OpcionMenu("Mis documentos", "Revisa, abre o elimina lo que has guardado",
             Icons.Filled.Folder, onVerDocumentos),
+        OpcionMenu("Zona de quiz", "Pon a prueba lo que sabes de seguridad digital",
+            Icons.Filled.Quiz, onIrAQuiz),
         OpcionMenu("Cerrar sesión", "Sale de tu cuenta actual",
             Icons.AutoMirrored.Filled.ExitToApp) { confirmarSalida = true }
     )
