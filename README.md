@@ -15,6 +15,24 @@ Estudiantes y trabajadores necesitan tener a mano documentos importantes (certif
 3. **Sesión persistente** con `SharedPreferences`: al reabrir la app se entra directo al menú. Cierre de sesión con diálogo de confirmación.
 4. **Cargar documento:** formulario validado (archivo obligatorio + nombre de 3 a 60 caracteres). El archivo puede venir del selector del sistema o de la cámara.
 5. **Mis documentos:** lista reactiva (Room + `Flow`) que se actualiza sola; tocar un documento lo abre con la app correspondiente (visor PDF, galería) y eliminar pide confirmación.
+6. **API externa (mindicador.cl):** el menú muestra UF, dólar, euro y UTM del día consumidos con Retrofit. Si no hay red, muestra valores de respaldo.
+7. **Zona de quiz:** preguntas de seguridad digital y cuidado de documentos que entrega el microservicio Spring Boot. Al responder se marca la correcta y se muestra una explicación. Al terminar, el puntaje se guarda en el servidor y se ve el ranking. Si el servidor está apagado, se juega con preguntas locales.
+
+## Microservicio Spring Boot (`microservicio-quiz/`)
+Spring Boot 4 + Java 21. Datos en memoria, así que no necesita base de datos.
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/preguntas?cantidad=5` | Preguntas al azar |
+| POST | `/api/puntajes` | Guarda `{ "nombre", "aciertos", "total" }`. Responde 400 si los datos no son válidos |
+| GET | `/api/puntajes/ranking?limite=5` | Mejores puntajes |
+
+```bash
+cd microservicio-quiz
+./mvnw spring-boot:run     # levanta en http://localhost:8080
+./mvnw test                # pruebas del microservicio
+```
+La app se conecta a `http://10.0.2.2:8080/`, que es el PC visto desde el emulador (`URL_MICROSERVICIO` en `app/build.gradle.kts`). Para usar un teléfono real hay que poner la IP del PC en esa constante y en `res/xml/network_security_config.xml`.
 
 ## Recursos nativos
 | Recurso | Implementación | Seguridad |
@@ -36,11 +54,13 @@ Estudiantes y trabajadores necesitan tener a mano documentos importantes (certif
 ```
 app/src/main/java/com/example/prueba2aplicacionesmoviles/
 ├── data/                 Entidades y DAOs de Room (Usuario, Documento) y AppDatabase
-│   ├── repositorio/      UsuarioRepositorio, DocumentoRepositorio (única puerta a los datos)
+│   ├── network/          Clientes Retrofit: api/ (mindicador.cl) y quiz/ (microservicio Spring Boot)
+│   ├── repositorio/      Usuario, Documento, Indicador y Quiz (única puerta a los datos)
 │   ├── seguridad/        HashPassword (PBKDF2 + sal)
 │   └── sesion/           SesionManager (SharedPreferences)
 ├── di/                   Dependencias: arma repositorios para los ViewModels
 ├── dominio/validacion/   Validador y ValidadorDocumento: reglas en Kotlin puro, sin Android
+├── dominio/quiz/         MotorQuiz y preguntas locales: reglas del quiz en Kotlin puro
 ├── navegacion/           Rutas y AppNavegacion (NavHost + transiciones)
 └── ui/                   Una carpeta por pantalla (Pantalla + ViewModel) y componentes reutilizables
 ```
@@ -58,6 +78,11 @@ app/src/main/java/com/example/prueba2aplicacionesmoviles/
 ```bash
 ./gradlew test
 ```
+Hay al menos una prueba por cada método de la lógica de la app:
+- `ValidadorTest`, `ValidadorDocumentoTest`, `CampoEstadoTest`, `HomeUiStateTest`: validaciones y estado de formularios.
+- `IndicadorRepositorioTest`: API externa (éxito, error de red y respuesta vacía).
+- `quiz/MotorQuizTest`, `quiz/QuizDtosTest`, `quiz/QuizRepositorioTest`, `quiz/QuizViewModelTest`: reglas del quiz, conversión del JSON, repositorio con un microservicio falso y ViewModel con corrutinas de prueba.
+- En `microservicio-quiz/src/test`: servicio, repositorios, modelo y controlador (MockMvc).
 
 ## Planificación
 - Repositorio GitHub: https://github.com/Matitox0/Evaluacion2AplicacionesMoviles
